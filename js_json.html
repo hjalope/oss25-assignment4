@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Page Title</title>
+
+<style>
+	ul {
+    background-color:yellow;
+    height:flex;
+    }
+</style>
+</head>
+<body>
+
+<button id='btnlist'>Get Data</button>
+<ul id='list'></ul>
+
+</body>
+</html>
+
+
+<script>
+function getList() {
+    // https://jsonplaceholder.typicode.com/users
+    fetch("https://jsonplaceholder.typicode.com/users")
+    .then(response => response.json())
+    .then(data => {
+    	const userList = document.getElementById("list");
+        userList.innerHTML = "";
+        data.forEach(user => {
+    	const li = document.createElement("li");
+        //li.textContent = '${user.name} (${user.email})';
+		li.textContent = `${user.name} (${user.email})`;
+        userList.appendChild(li);
+    	});
+    });
+    //.catch(error => console.error("에러 발생:", error));
+    };
+
+	const list = document.getElementById('list')
+	document.getElementById('btnlist').addEventListener("click", getList)
+</script>
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    JS-JSON Text
+    <br><br>
+    <button id="stringify">JSON stringify</button>
+    <div id="demo1"></div>
+    <br> <br>
+    <button id = "parse">JSON parse</button>
+    <div id="demo2"></div>
+
+    
+</body>
+</html>
+
+<script>
+    const user = { name: "jerry", age: 20 };
+
+    // stringify 버튼
+    const btn1 = document.getElementById("stringify");
+    btn1.addEventListener("click", () => {
+        document.getElementById("demo1").innerHTML = JSON.stringify(user);
+    });
+    
+    //parse 버튼
+    const btn2 = document.getElementById("parse");
+    btn2.addEventListener("click", () => {
+        let jsonStr = JSON.stringify(user);   
+        let obj = JSON.parse(jsonStr);       
+        document.getElementById("demo2").innerHTML = obj.name + "(" + obj.age + ")";
+    });
+    
+</script>
+
+
+    
+
+ -->

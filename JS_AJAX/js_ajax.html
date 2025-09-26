@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>도서관 목록</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        input, button {
+            padding: 6px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        /* 도서 목록 간단 카드 스타일 */
+        li {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            width: 180px;
+            margin: 5px;
+            display: inline-block;
+            vertical-align: top;
+        }
+
+        li strong {
+            display: block;
+        }
+
+        .list-container {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>도서관 목록</h1>
+
+    <form id="bookForm">
+        <input type="text" id="title" placeholder="책 입력" required>
+        <input type="text" id="author" placeholder="저자 입력" required>
+        <input type="text" id="year" placeholder="출판년도" required>
+        <input type="text" id="major" placeholder="분야" required>
+        <button type="submit">도서 추가</button>
+    </form>
+
+    <button id="btnStu" style="display:block; margin:0 auto 20px;">도서목록 가져오기</button>
+
+    <div class="list-container">
+        <ul id="list"></ul>
+    </div>
+</body>
+</html>
+
+<script>
+    window.onload = function (){
+    let btnStu = document.getElementById("btnStu");
+    btnStu.addEventListener("click", getStudents);
+
+    document.getElementById("bookForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        postData();
+    });
+}
+
+
+    function getStudents() {
+        let list = document.getElementById("list");
+        const xhr = new XMLHttpRequest();
+
+        xhr.open("GET", "http://localhost:3001/library");
+        xhr.setRequestHeader("content-type", "application/json");
+        xhr.send();
+
+        xhr.onload = () => {
+            if (xhr.status === 200) {
+                const res = JSON.parse(xhr.response);
+                list.innerHTML = makeList(res);
+            } else {
+                console.log(xhr.status, xhr.statusText);
+            }
+        };
+    }
+
+    function makeList(data){
+        let str = "";
+        data.forEach(item => {
+            str += `<li>
+                        <strong>${item.title}</strong><br>
+                        저자: ${item.author}<br>
+                        출판년도: ${item.year}<br>
+                        분야: ${item.major}<br>
+                        <button onclick="updateData('${item.id}')">수정</button>
+                        <button onclick="deleteData('${item.id}')">삭제</button>
+                    </li>`;
+        });
+        return str;
+    }
+
+    function postData() {
+        let list = document.getElementById("list");
+        let title = document.getElementById("title");
+        let author = document.getElementById("author");
+        let year = document.getElementById("year");
+        let major = document.getElementById("major");
+
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "http://localhost:3001/library");
+        xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+        const data = {title: title.value, author: author.value, year: year.value, major: major.value};
+
+        xhr.send(JSON.stringify(data));
+        xhr.onload = () => {
+            if (xhr.status === 201) {
+                title.value = "";
+                author.value = "";
+                year.value = "";
+                major.value = "";
+                const res = JSON.parse(xhr.response);
+                getStudents();
+            } else {
+                console.log(xhr.status, xhr.statusText)
+            }
+        }
+    }
+
+    // 도서 수정
+    function updateData(id) {
+        const newTitle = prompt("새 제목을 입력하세요:");
+        const newAuthor = prompt("새 저자를 입력하세요:");
+        if(!newTitle || !newAuthor) return;
+
+        // 먼저 기존 데이터 GET
+        const xhrGet = new XMLHttpRequest();
+        xhrGet.open("GET", "http://localhost:3001/library/" + id);
+        xhrGet.send();
+        xhrGet.onload = () => {
+            if(xhrGet.status === 200) {
+                const oldData = JSON.parse(xhrGet.response);
+
+                const updatedData = {
+                    ...oldData,          // 기존 값 유지
+                    title: newTitle,     // 새 값 덮어쓰기
+                    author: newAuthor
+                };
+
+                const xhr = new XMLHttpRequest();
+                xhr.open("PUT", "http://localhost:3001/library/" + id);
+                xhr.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+                xhr.send(JSON.stringify(updatedData));
+
+                xhr.onload = () => {
+                    if(xhr.status === 200) getStudents();
+                };
+            }
+        };
+    }
+
+
+    // 도서 삭제
+    function deleteData(id) {
+        if(!confirm("정말 삭제하시겠습니까?")) return;
+        const xhr = new XMLHttpRequest();
+        xhr.open("DELETE", "http://localhost:3001/library/" + id);
+        xhr.send();
+        xhr.onload = () => {
+            if(xhr.status === 200 || xhr.status === 204) getStudents();
+        }
+    }
+</script>

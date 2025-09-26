@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    #sec{
+        background-color: yellow;
+        margin: 50px 1500px 10px 50px;
+        padding: 40px 150px;
+        color : red;
+    }
+    #start{
+        background-color: blue;
+        margin: 0px 0px 0px 160px;
+        color: aliceblue;
+    }
+    #stop{
+        background-color: blue;
+        color: aliceblue;
+    }
+</style>
+<body>
+    <p id="sec">0</p>
+    <button id="start">start</button>
+    <button id="stop">stop</button>
+
+</body>
+</html>
+
+<script>
+    const start = document.getElementById("start");
+    const stop = document.getElementById("stop");
+    let intervalId;
+    var i = 0;
+    var clicked = 0; //start가 중복되게 눌리지 않게
+
+    start.addEventListener("click", () => {
+        if(clicked == 0){
+        intervalId = setInterval(() => {
+        sec.innerText = i++;
+    }, 1000);
+    clicked = 1;
+}
+    });
+
+    stop.addEventListener("click", () => {
+        clearInterval(intervalId)
+        clicked = 0;
+    })
+</script>
